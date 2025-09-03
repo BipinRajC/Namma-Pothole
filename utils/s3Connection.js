@@ -35,9 +35,7 @@ export async function putObject(fileName, filePath) {
   });
 
   try {
-    const response = await s3Client.send(command);
-    console.log(response);
-
+    await s3Client.send(command);
     const url = await getObjectURL(fileName);
     return url;
   } catch (err) {
