@@ -161,3 +161,14 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
   const distance = R * c; // Distance in meters
   return distance;
 }
+
+export const getAllComplaints = async () => {
+  try {
+    // Fetch all complaints but exclude the phoneNumber field
+    const complaints = await Complaint.find({}, { phoneNumber: 0 });
+    return complaints;
+  } catch (err) {
+    console.error("Error fetching complaints:", err);
+    return [];
+  }
+};

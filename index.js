@@ -4,9 +4,11 @@ import {
   connectToMongoDB, 
   newComplaint, 
   checkRateLimit, 
+  getAllComplaints,
   getTodayComplaintCount,
   checkDuplicateLocation 
 } from "./utils/mongoConnection.js";
+
 import {
   connectToRedis,
   setSession,
@@ -15,8 +17,24 @@ import {
 import express from "express";
 import twilio from "twilio";
 import { v4 as uuidv4 } from 'uuid';
+import cors from "cors";
 
 const app = express();
+
+const allowedOrigins = [
+  "http://localhost:8080", // Development frontend
+  "http://localhost:3001", // Development frontend alternative
+  process.env.FRONTEND_URL || "https://nammapothole.com", // Production frontend
+];
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
+
+app.use(express.json());
 
 // Middleware to parse URL-encoded data (for Twilio webhooks)
 app.use(express.urlencoded({ extended: false }));
@@ -450,5 +468,21 @@ async function startServer() {
   // const createdComplaint = await newComplaint(complaint);
   // console.log(createdComplaint);
 }
-
+app.get("/complaints", async (req, res) => {
+  try {
+    const complaints = await getAllComplaints();
+    res.json({
+      success: true,
+      data: complaints,
+      count: complaints.length,
+    });
+  } catch (error) {
+    console.error("Error fetching complaints:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to fetch complaints",
+    });
+  }
+})
 startServer();
+

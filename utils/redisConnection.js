@@ -1,6 +1,8 @@
 import { createClient } from "redis";
-
-const redisClient = createClient();
+// Create Redis client with environment-based configuration
+const redisClient = createClient({
+  url: process.env.REDIS_URL || "redis://localhost:6379",
+});
 redisClient.on("connect", () => console.log("Redis connecting..."));
 redisClient.on("ready", () => console.log("Redis ready!"));
 redisClient.on("error", (err) => console.error("Redis error:", err));
